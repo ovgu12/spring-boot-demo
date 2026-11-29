@@ -3,6 +3,7 @@ package com.example.boot.book.controller;
 import com.example.boot.book.dto.BookDTO;
 import com.example.boot.book.service.BookService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +26,7 @@ public class BookController {
     }
 
     @DeleteMapping(value = "/{bookId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteBook(@PathVariable("bookId") Long bookId) {
         bookService.deleteById(bookId);
     }

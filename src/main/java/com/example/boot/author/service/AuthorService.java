@@ -3,11 +3,12 @@ package com.example.boot.author.service;
 import com.example.boot.author.dto.AuthorDTO;
 import com.example.boot.author.mapper.AuthorMapper;
 import com.example.boot.author.repository.AuthorRepository;
+import com.example.boot.exeption.ApiException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -21,16 +22,19 @@ public class AuthorService {
         return authorRepository.findAll()
                 .stream()
                 .map(authorMapper::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
+    @Transactional
     public void create(AuthorDTO authorDTO) {
         final var author = authorMapper.toEntity(authorDTO);
         authorRepository.save(author);
     }
 
+    @Transactional
     public void deleteByAuthorId(Long authorId) {
-        final var author = authorRepository.getReferenceById(authorId);
+        var author = authorRepository.findById(authorId)
+                .orElseThrow(ApiException::notFound);
         authorRepository.delete(author);
     }
 

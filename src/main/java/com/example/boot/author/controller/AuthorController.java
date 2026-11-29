@@ -4,7 +4,9 @@ import com.example.boot.author.dto.AuthorDTO;
 import com.example.boot.author.service.AuthorService;
 import com.example.boot.book.dto.BookDTO;
 import com.example.boot.book.service.BookService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,17 +26,20 @@ public class AuthorController {
     }
 
     @PostMapping
-    public void create(@RequestBody AuthorDTO authorDTO) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public void create(@Valid @RequestBody AuthorDTO authorDTO) {
         authorService.create(authorDTO);
     }
 
     @DeleteMapping(value = "/{authorId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteByAuthor(@PathVariable("authorId") Long authorId) {
         authorService.deleteByAuthorId(authorId);
     }
 
     @PostMapping(value = "/{authorId}/books")
-    public void createBook(@PathVariable("authorId") Long authorId, @RequestBody BookDTO bookDTO) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public void createBook(@PathVariable("authorId") Long authorId, @Valid @RequestBody BookDTO bookDTO) {
         bookService.createByAuthorId(authorId, bookDTO);
     }
 

@@ -4,13 +4,13 @@ import com.example.boot.author.repository.AuthorRepository;
 import com.example.boot.book.dto.BookDTO;
 import com.example.boot.book.mapper.BookMapper;
 import com.example.boot.book.repository.BookRepository;
+import com.example.boot.exeption.ApiException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -23,26 +23,30 @@ public class BookService {
     private final BookMapper bookMapper;
 
     public List<BookDTO> list() {
-        return bookRepository.findAll().stream().map(bookMapper::toDTO).collect(Collectors.toList());
+        return bookRepository.findAll().stream().map(bookMapper::toDTO).toList();
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
     public void createByAuthorId(Long authorId, BookDTO bookDTO) {
         var book = bookMapper.toEntity(bookDTO);
-        var author = authorRepository.getReferenceById(authorId);
-        var books = author.getBooks();
-        books.add(book);
-        author.setBooks(books);
+        var author = authorRepository.findById(authorId)
+                .orElseThrow(ApiException::notFound);
+        author.getBooks().add(book);
         book.setAuthor(author);
         bookRepository.save(book);
     }
 
     public BookDTO getById(Long bookId) {
-        return bookMapper.toDTO(bookRepository.getReferenceById(bookId));
+        var book = bookRepository.findById(bookId)
+                .orElseThrow(ApiException::notFound);
+        return bookMapper.toDTO(book);
     }
 
+    @Transactional
     public void deleteById(Long bookId) {
-        bookRepository.deleteById(bookId);
+        var book = bookRepository.findById(bookId)
+                .orElseThrow(ApiException::notFound);
+        bookRepository.delete(book);
     }
 
 }
