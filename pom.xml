@@ -23,6 +23,7 @@
 		<testcontainers.version>1.19.8</testcontainers.version>
 		<openapi-generator-maven-plugin.version>7.25.0</openapi-generator-maven-plugin.version>
 		<h2database.version>2.2.224</h2database.version>
+		<jacoco.version>0.8.14</jacoco.version>
 	</properties>
 
 	<dependencies>
@@ -147,6 +148,60 @@
 								<documentationProvider>none</documentationProvider>
 								<openApiNullable>false</openApiNullable>
 							</configOptions>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+						<configuration>
+							<excludes>
+								<exclude>com/example/feature/net/**</exclude>
+								<exclude>com/example/feature/concurrency/**</exclude>
+								<exclude>com/example/boot/cloud/TypicodePost.class</exclude>
+								<exclude>org/openapitools/**</exclude>
+							</excludes>
+						</configuration>
+					</execution>
+					<execution>
+						<id>check</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.80</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+							<excludes>
+								<exclude>com/example/feature/net/**</exclude>
+								<exclude>com/example/feature/concurrency/**</exclude>
+								<exclude>com/example/boot/cloud/TypicodePost.class</exclude>
+								<exclude>org/openapitools/**</exclude>
+							</excludes>
 						</configuration>
 					</execution>
 				</executions>

@@ -10,10 +10,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
+import java.net.InetSocketAddress;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -58,19 +58,31 @@ public class MockitoTest {
     }
 
     @Test
-    void test_httpclient_get_ok() throws URISyntaxException, IOException, InterruptedException {
-        var httpClient = HttpClient.newBuilder()
-                .followRedirects(HttpClient.Redirect.ALWAYS)
-                .build();
-        var request = HttpRequest.newBuilder()
-                .uri(new URI("https://jsonplaceholder.typicode.com/todos/1"))
-                .GET()
-                .build();
-        var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        var mapper = new ObjectMapper();
-        var jsonNode = mapper.readTree(response.body());
+    void test_httpclient_get_ok() throws IOException, InterruptedException {
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/todos/1", exchange -> {
+            var body = "{\"id\":1}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        server.start();
+        try {
+            var httpClient = HttpClient.newBuilder()
+                    .followRedirects(HttpClient.Redirect.ALWAYS)
+                    .build();
+            var request = HttpRequest.newBuilder()
+                    .uri(java.net.URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/todos/1"))
+                    .GET()
+                    .build();
+            var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            var mapper = new ObjectMapper();
+            var jsonNode = mapper.readTree(response.body());
 
-        assertEquals(1, jsonNode.get("id").asInt());
+            assertEquals(1, jsonNode.get("id").asInt());
+        } finally {
+            server.stop(0);
+        }
     }
 
 }
